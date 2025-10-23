@@ -1,0 +1,1543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Secure Password Manager Using AWS | Enterprise Cloud Security</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #000000;
+      --primary-light: #1a1a1a;
+      --secondary: #FF9900;
+      --secondary-light: #ffac33;
+      --accent: #00d4aa;
+      --accent-light: #34d399;
+      --light: #ffffff;
+      --dark: #0f1419;
+      --gray-light: #f5f5f5;
+      --gray: #e0e0e0;
+      --gray-dark: #a0a0a0;
+      --text: #2d3748;
+      --text-light: #666666;
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+      --shadow-hover: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+      --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      --gradient: linear-gradient(135deg, var(--secondary) 0%, var(--secondary-light) 100%);
+      --gradient-dark: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background-color: var(--light);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Background with blur effect */
+    .background-blur {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: 
+        radial-gradient(circle at 20% 80%, rgba(255, 153, 0, 0.15) 0%, transparent 50%),
+        radial-gradient(circle at 80% 20%, rgba(255, 153, 0, 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 40% 40%, rgba(0, 0, 0, 0.1) 0%, transparent 50%);
+      filter: blur(40px);
+      z-index: -1;
+    }
+
+    /* Header */
+    header {
+      padding: 20px 0;
+      position: fixed;
+      width: 100%;
+      top: 0;
+      z-index: 1000;
+      background-color: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(20px);
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+      transition: var(--transition);
+    }
+
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 1.5rem;
+      font-weight: 700;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    .logo i {
+      color: var(--secondary);
+      font-size: 1.8rem;
+    }
+
+    .logo span {
+      color: var(--primary);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 30px;
+    }
+
+    .nav-links a {
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 500;
+      transition: var(--transition);
+      position: relative;
+      font-size: 0.95rem;
+    }
+
+    .nav-links a:hover {
+      color: var(--secondary);
+    }
+
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: -5px;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: var(--gradient);
+      transition: var(--transition);
+    }
+
+    .nav-links a:hover::after {
+      width: 100%;
+    }
+
+    .nav-actions {
+      display: flex;
+      gap: 15px;
+    }
+
+    /* Hero Section */
+    .hero {
+      display: flex;
+      align-items: center;
+      min-height: 100vh;
+      padding: 100px 0 50px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-content {
+      flex: 1;
+      max-width: 600px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero h1 {
+      font-size: 3.5rem;
+      line-height: 1.2;
+      margin-bottom: 20px;
+      font-weight: 800;
+      font-family: 'Poppins', sans-serif;
+      color: var(--primary);
+    }
+
+    .hero h1 span {
+      color: var(--secondary);
+    }
+
+    .hero p {
+      font-size: 1.2rem;
+      margin-bottom: 30px;
+      color: var(--text-light);
+      max-width: 500px;
+      font-weight: 400;
+    }
+
+    .hero-buttons {
+      display: flex;
+      gap: 20px;
+      margin-top: 30px;
+    }
+
+    .btn {
+      padding: 14px 28px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: var(--transition);
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      border: none;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    .btn-primary {
+      background: var(--gradient);
+      color: white;
+      box-shadow: var(--shadow);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-hover);
+    }
+
+    .btn-secondary {
+      background: white;
+      color: var(--primary);
+      border: 1px solid var(--gray);
+      box-shadow: var(--shadow);
+    }
+
+    .btn-secondary:hover {
+      background: var(--gray-light);
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-hover);
+    }
+
+    .hero-visual {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .dashboard-mockup {
+      width: 500px;
+      height: 350px;
+      background: white;
+      border-radius: 16px;
+      box-shadow: var(--shadow-hover);
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--gray);
+      transform: perspective(1000px) rotateY(-5deg) rotateX(5deg);
+      transition: var(--transition);
+    }
+
+    .dashboard-mockup:hover {
+      transform: perspective(1000px) rotateY(0) rotateX(0);
+    }
+
+    .mockup-header {
+      height: 50px;
+      background: var(--gradient-dark);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      color: white;
+    }
+
+    .mockup-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+    }
+
+    .mockup-nav {
+      display: flex;
+      gap: 20px;
+    }
+
+    .mockup-nav span {
+      font-size: 0.8rem;
+      opacity: 0.9;
+    }
+
+    .mockup-content {
+      padding: 20px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+      height: calc(100% - 50px);
+    }
+
+    .mockup-card {
+      background: var(--gray-light);
+      border-radius: 10px;
+      padding: 15px;
+      border-left: 3px solid var(--secondary);
+    }
+
+    .mockup-card h4 {
+      font-size: 0.9rem;
+      margin-bottom: 10px;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .mockup-card p {
+      font-size: 0.8rem;
+      color: var(--text-light);
+    }
+
+    .password-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--gray);
+    }
+
+    .password-item:last-child {
+      border-bottom: none;
+    }
+
+    .password-name {
+      font-weight: 500;
+    }
+
+    .password-strength {
+      width: 60px;
+      height: 4px;
+      background: var(--gray-dark);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .strength-fill {
+      height: 100%;
+      background: var(--secondary);
+      width: 80%;
+    }
+
+    .floating-element {
+      position: absolute;
+      width: 120px;
+      height: 120px;
+      background: white;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 15px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--gray);
+      animation: float 8s ease-in-out infinite;
+      z-index: 2;
+    }
+
+    .floating-element:nth-child(2) {
+      top: 50px;
+      right: 80px;
+      width: 100px;
+      height: 100px;
+      animation-delay: 1s;
+    }
+
+    .floating-element:nth-child(3) {
+      bottom: 60px;
+      left: 100px;
+      width: 80px;
+      height: 80px;
+      animation-delay: 2s;
+    }
+
+    .element-icon {
+      font-size: 1.5rem;
+      margin-bottom: 10px;
+      color: var(--secondary);
+    }
+
+    .element-title {
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-align: center;
+      color: var(--primary);
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-15px) rotate(2deg); }
+    }
+
+    /* AWS Features Scrolling Line */
+    .aws-features-line {
+      margin: 30px 0;
+      overflow: hidden;
+      position: relative;
+      padding: 15px 0;
+      background: linear-gradient(90deg, transparent, rgba(255, 153, 0, 0.1), transparent);
+      border-radius: 8px;
+    }
+
+    .scrolling-features {
+      display: flex;
+      animation: scrollFeatures 25s linear infinite;
+      white-space: nowrap;
+    }
+
+    .feature-item {
+      display: flex;
+      align-items: center;
+      margin-right: 40px;
+      font-weight: 600;
+      color: var(--secondary);
+      font-size: 1rem;
+      padding: 8px 16px;
+      background: rgba(255, 153, 0, 0.1);
+      border-radius: 20px;
+      border: 1px solid rgba(255, 153, 0, 0.2);
+    }
+
+    .feature-item i {
+      margin-right: 8px;
+    }
+
+    @keyframes scrollFeatures {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* Security Words Scrolling */
+    .security-words {
+      margin-top: 40px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .scrolling-words {
+      display: flex;
+      animation: scrollWords 20s linear infinite;
+      white-space: nowrap;
+    }
+
+    .word-item {
+      display: flex;
+      align-items: center;
+      margin-right: 40px;
+      font-weight: 600;
+      color: var(--secondary);
+      font-size: 1.1rem;
+    }
+
+    .word-item i {
+      margin-right: 8px;
+    }
+
+    @keyframes scrollWords {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* AWS Services Section */
+    .aws-services {
+      padding: 100px 0;
+      position: relative;
+    }
+
+    .section-title {
+      text-align: center;
+      font-size: 2.5rem;
+      margin-bottom: 60px;
+      position: relative;
+      font-weight: 700;
+      font-family: 'Poppins', sans-serif;
+      color: var(--primary);
+    }
+
+    .section-title::after {
+      content: '';
+      position: absolute;
+      bottom: -15px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 80px;
+      height: 4px;
+      background: var(--gradient);
+      border-radius: 2px;
+    }
+
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 30px;
+    }
+
+    .service-card {
+      background: white;
+      border-radius: 12px;
+      padding: 30px;
+      box-shadow: var(--shadow);
+      transition: var(--transition);
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--gray);
+    }
+
+    .service-card:hover {
+      transform: translateY(-8px);
+      box-shadow: var(--shadow-hover);
+    }
+
+    .service-icon {
+      font-size: 2.5rem;
+      margin-bottom: 20px;
+      color: var(--secondary);
+    }
+
+    .service-title {
+      font-size: 1.5rem;
+      margin-bottom: 15px;
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    .service-description {
+      font-size: 1rem;
+      color: var(--text-light);
+      margin-bottom: 20px;
+    }
+
+    .service-badge {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: var(--gradient);
+      color: white;
+      padding: 5px 15px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    /* Features Section */
+    .features {
+      padding: 100px 0;
+      position: relative;
+      background-color: white;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 30px;
+    }
+
+    .feature-card {
+      background: white;
+      border-radius: 12px;
+      padding: 30px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      transition: var(--transition);
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--gray);
+    }
+
+    .feature-card:hover {
+      transform: translateY(-8px);
+      box-shadow: var(--shadow-hover);
+    }
+
+    .feature-icon {
+      font-size: 2.5rem;
+      margin-bottom: 20px;
+      color: var(--secondary);
+    }
+
+    .feature-title {
+      font-size: 1.3rem;
+      margin-bottom: 15px;
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    .feature-description {
+      color: var(--text-light);
+    }
+
+    /* Dashboard Stats Section */
+    .dashboard-stats {
+      padding: 80px 0;
+      background: var(--gray-light);
+    }
+
+    .stats-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 30px;
+    }
+
+    .stat-card {
+      background: white;
+      border-radius: 12px;
+      padding: 30px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      transition: var(--transition);
+      border-left: 4px solid var(--secondary);
+    }
+
+    .stat-card:hover {
+      transform: translateY(-5px);
+      box-shadow: var(--shadow-hover);
+    }
+
+    .stat-number {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: var(--secondary);
+      margin-bottom: 10px;
+    }
+
+    .stat-label {
+      font-size: 1rem;
+      color: var(--text-light);
+      font-weight: 500;
+    }
+
+    /* Testimonials Section */
+    .testimonials {
+      padding: 100px 0;
+      background: linear-gradient(135deg, #232F3E 0%, #37475A 100%);
+      color: white;
+      position: relative;
+    }
+
+    .testimonials::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 100" fill="%23ffffff" opacity="0.05"><polygon points="1000,100 1000,0 0,100"></polygon></svg>');
+      background-size: cover;
+    }
+
+    .testimonials .section-title {
+      color: white;
+    }
+
+    .testimonials .section-title::after {
+      background: var(--secondary);
+    }
+
+    .testimonial-container {
+      max-width: 800px;
+      margin: 0 auto;
+      text-align: center;
+      position: relative;
+      min-height: 300px;
+    }
+
+    .testimonial {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      opacity: 0;
+      transition: opacity 0.5s ease;
+    }
+
+    .testimonial.active {
+      opacity: 1;
+    }
+
+    .testimonial-text {
+      font-size: 1.3rem;
+      font-style: italic;
+      margin-bottom: 30px;
+      line-height: 1.7;
+    }
+
+    .testimonial-author {
+      font-weight: 600;
+      font-size: 1.1rem;
+    }
+
+    .testimonial-role {
+      font-size: 0.9rem;
+      opacity: 0.8;
+    }
+
+    /* Proverb Section */
+    .proverb {
+      padding: 80px 0;
+      background: white;
+      text-align: center;
+      position: relative;
+    }
+
+    .proverb-content {
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .proverb-text {
+      font-size: 1.8rem;
+      font-style: italic;
+      margin-bottom: 20px;
+      color: var(--primary);
+      line-height: 1.5;
+    }
+
+    .proverb-author {
+      font-size: 1.1rem;
+      color: var(--secondary);
+      font-weight: 600;
+    }
+
+    /* CTA Section */
+    .cta {
+      padding: 100px 0;
+      text-align: center;
+      position: relative;
+      background: var(--gradient-dark);
+      color: white;
+    }
+
+    .cta-content {
+      max-width: 700px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    .cta h2 {
+      font-size: 2.5rem;
+      margin-bottom: 20px;
+      font-weight: 700;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    .cta p {
+      font-size: 1.2rem;
+      margin-bottom: 40px;
+      opacity: 0.9;
+    }
+
+    .cta .btn {
+      background: var(--secondary);
+      color: white;
+    }
+
+    .cta .btn:hover {
+      background: var(--secondary-light);
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-hover);
+    }
+
+    /* Footer */
+    footer {
+      padding: 60px 0 30px;
+      background: #000000;
+      color: white;
+    }
+
+    .footer-content {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 40px;
+      margin-bottom: 40px;
+    }
+
+    .footer-column h3 {
+      font-size: 1.2rem;
+      margin-bottom: 20px;
+      font-weight: 600;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    .footer-links {
+      list-style: none;
+    }
+
+    .footer-links li {
+      margin-bottom: 10px;
+    }
+
+    .footer-links a {
+      color: var(--gray-dark);
+      text-decoration: none;
+      transition: var(--transition);
+    }
+
+    .footer-links a:hover {
+      color: white;
+    }
+
+    .footer-bottom {
+      text-align: center;
+      padding-top: 30px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--gray-dark);
+      font-size: 0.9rem;
+    }
+
+    .social-links {
+      display: flex;
+      gap: 15px;
+      margin-top: 20px;
+    }
+
+    .social-links a {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.1);
+      color: white;
+      transition: var(--transition);
+    }
+
+    .social-links a:hover {
+      background: var(--secondary);
+      transform: translateY(-3px);
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .navbar {
+        flex-direction: column;
+        gap: 20px;
+      }
+
+      .hero {
+        flex-direction: column;
+        text-align: center;
+      }
+
+      .hero h1 {
+        font-size: 2.5rem;
+      }
+
+      .hero-buttons {
+        justify-content: center;
+      }
+
+      .hero-visual {
+        margin-top: 50px;
+      }
+
+      .dashboard-mockup {
+        width: 100%;
+        max-width: 400px;
+      }
+
+      .floating-element:nth-child(2),
+      .floating-element:nth-child(3) {
+        display: none;
+      }
+      
+      .proverb-text {
+        font-size: 1.4rem;
+      }
+      
+      .aws-features-line {
+        margin: 20px 0;
+      }
+      
+      .feature-item {
+        font-size: 0.9rem;
+        padding: 6px 12px;
+      }
+    }
+
+    /* Loading Animation */
+    .loader {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+      transition: opacity 0.5s ease;
+    }
+
+    .loader-content {
+      text-align: center;
+    }
+
+    .spinner {
+      width: 60px;
+      height: 60px;
+      border: 5px solid rgba(32, 34, 36, 0.1);
+      border-top: 5px solid var(--secondary);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 20px;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <!-- Background with blur effect -->
+  <div class="background-blur"></div>
+  
+  <!-- Loading Screen -->
+  <div class="loader" id="loader">
+    <div class="loader-content">
+      <div class="spinner"></div>
+      <p>Initializing Secure Password Manager...</p>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="container">
+    <header>
+      <nav class="navbar">
+        <div class="logo">
+          <i class="fas fa-lock"></i>
+          <span>Secure Password Manager</span>
+        </div>
+        <div class="nav-links">
+          <a href="#features">Features</a>
+          <a href="#services">Services</a>
+          <a href="#testimonials">Testimonials</a>
+          <a href="index.html">Get Started</a>
+        </div>
+        <div class="nav-actions">
+          <a href="index.html" class="btn btn-primary">Launch Application</a>
+        </div>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-content">
+        <!-- AWS Features Scrolling Line -->
+        <div class="aws-features-line">
+          <div class="scrolling-features">
+            <div class="feature-item"><i class="fab fa-aws"></i> AWS Cognito</div>
+            <div class="feature-item"><i class="fab fa-aws"></i> DynamoDB</div>
+            <div class="feature-item"><i class="fab fa-aws"></i> KMS Encryption</div>
+            <div class="feature-item"><i class="fab fa-aws"></i> API Gateway</div>
+            <div class="feature-item"><i class="fab fa-aws"></i> CloudWatch</div>
+            <div class="feature-item"><i class="fab fa-aws"></i> IAM Security</div>
+            <div class="feature-item"><i class="fab fa-aws"></i> AWS Cognito</div>
+            <div class="feature-item"><i class="fab fa-aws"></i> DynamoDB</div>
+            <div class="feature-item"><i class="fab fa-aws"></i> KMS Encryption</div>
+            <div class="feature-item"><i class="fab fa-aws"></i> API Gateway</div>
+            <div class="feature-item"><i class="fab fa-aws"></i> CloudWatch</div>
+            <div class="feature-item"><i class="fab fa-aws"></i> IAM Security</div>
+          </div>
+        </div>
+        
+        <h1>Secure Password Manager <span>Using AWS</span></h1>
+        <p>Enterprise-grade password management powered by AWS Cognito, API Gateway, and DynamoDB. Military-grade encryption for your credentials with seamless cloud synchronization.</p>
+        <div class="hero-buttons">
+          <button class="btn btn-primary" onclick="window.location.href='index.html'"></button>
+            <i class="fas fa-rocket"></i> Launch Application
+          </button>
+          <button class="btn btn-secondary" onclick="window.location.href='index.html'"></button>
+            <i class="fas fa-book"></i> Get Started
+          </button>
+        </div>
+        
+        <!-- Security Words Scrolling -->
+        <div class="security-words">
+          <div class="scrolling-words">
+            <div class="word-item"><i class="fas fa-shield-alt"></i> Secure</div>
+            <div class="word-item"><i class="fas fa-lock"></i> Encrypted</div>
+            <div class="word-item"><i class="fas fa-cloud"></i> Cloud Sync</div>
+            <div class="word-item"><i class="fas fa-key"></i> Password Manager</div>
+            <div class="word-item"><i class="fas fa-user-shield"></i> Protected</div>
+            <div class="word-item"><i class="fas fa-database"></i> AWS Backed</div>
+            <div class="word-item"><i class="fas fa-shield-alt"></i> Secure</div>
+            <div class="word-item"><i class="fas fa-lock"></i> Encrypted</div>
+            <div class="word-item"><i class="fas fa-cloud"></i> Cloud Sync</div>
+            <div class="word-item"><i class="fas fa-key"></i> Password Manager</div>
+            <div class="word-item"><i class="fas fa-user-shield"></i> Protected</div>
+            <div class="word-item"><i class="fas fa-database"></i> AWS Backed</div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="dashboard-mockup">
+          <div class="mockup-header">
+            <div class="mockup-logo">
+              <i class="fas fa-lock"></i>
+              <span>AWS VaultGuard</span>
+            </div>
+            <div class="mockup-nav">
+              <span>Dashboard</span>
+              <span>Passwords</span>
+              <span>Settings</span>
+            </div>
+          </div>
+          <div class="mockup-content">
+            <div>
+              <div class="mockup-card">
+                <h4><i class="fas fa-user-shield"></i> AWS Cognito</h4>
+                <p>Secure user authentication with MFA</p>
+              </div>
+              <div class="mockup-card">
+                <h4><i class="fas fa-database"></i> DynamoDB</h4>
+                <p>Encrypted password storage</p>
+              </div>
+            </div>
+            <div>
+              <div class="mockup-card">
+                <h4><i class="fas fa-key"></i> Password Strength</h4>
+                <div class="password-item">
+                  <div class="password-name">Gmail</div>
+                  <div class="password-strength">
+                    <div class="strength-fill"></div>
+                  </div>
+                </div>
+                <div class="password-item">
+                  <div class="password-name">AWS Console</div>
+                  <div class="password-strength">
+                    <div class="strength-fill" style="width: 100%"></div>
+                  </div>
+                </div>
+                <div class="password-item">
+                  <div class="password-name">GitHub</div>
+                  <div class="password-strength">
+                    <div class="strength-fill" style="width: 60%"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="floating-element">
+          <div class="element-icon">
+            <i class="fab fa-aws"></i>
+          </div>
+          <div class="element-title">AWS Powered</div>
+        </div>
+        <div class="floating-element">
+          <div class="element-icon">
+            <i class="fas fa-shield-alt"></i>
+          </div>
+          <div class="element-title">Enterprise Security</div>
+        </div>
+        <div class="floating-element">
+          <div class="element-icon">
+            <i class="fas fa-cloud"></i>
+          </div>
+          <div class="element-title">Cloud Sync</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="aws-services" id="services">
+      <h2 class="section-title">AWS Infrastructure</h2>
+      <div class="services-grid">
+        <div class="service-card">
+          <div class="service-badge">AWS</div>
+          <div class="service-icon">
+            <i class="fas fa-user-shield"></i>
+          </div>
+          <h3 class="service-title">AWS Cognito</h3>
+          <p class="service-description">Secure user authentication and authorization with multi-factor authentication, social identity providers, and enterprise identity federation.</p>
+        </div>
+        <div class="service-card">
+          <div class="service-badge">AWS</div>
+          <div class="service-icon">
+            <i class="fas fa-database"></i>
+          </div>
+          <h3 class="service-title">DynamoDB</h3>
+          <p class="service-description">Fully managed NoSQL database with built-in security, backup and restore, and in-memory caching for internet-scale applications.</p>
+        </div>
+        <div class="service-card">
+          <div class="service-badge">AWS</div>
+          <div class="service-icon">
+            <i class="fas fa-key"></i>
+          </div>
+          <h3 class="service-title">KMS</h3>
+          <p class="service-description">AWS Key Management Service for creating and controlling encryption keys used to encrypt your data across AWS services.</p>
+        </div>
+        <div class="service-card">
+          <div class="service-badge">AWS</div>
+          <div class="service-icon">
+            <i class="fas fa-network-wired"></i>
+          </div>
+          <h3 class="service-title">API Gateway</h3>
+          <p class="service-description">Create, publish, maintain, monitor, and secure REST APIs at any scale with built-in authorization and access control.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="features" id="features">
+      <h2 class="section-title">Security Features</h2>
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon">
+            <i class="fas fa-lock"></i>
+          </div>
+          <h3 class="feature-title">End-to-End Encryption</h3>
+          <p class="feature-description">All data is encrypted before leaving your device with AES-256 encryption.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">
+            <i class="fas fa-shield-alt"></i>
+          </div>
+          <h3 class="feature-title">Advanced Security</h3>
+          <p class="feature-description">Military-grade security protocols to protect your sensitive credentials.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">
+            <i class="fas fa-sync-alt"></i>
+          </div>
+          <h3 class="feature-title">Cross-Platform Sync</h3>
+          <p class="feature-description">Access your passwords securely across all your devices in real-time.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">
+            <i class="fas fa-user-secret"></i>
+          </div>
+          <h3 class="feature-title">Zero-Knowledge Architecture</h3>
+          <p class="feature-description">We never have access to your master password or unencrypted data.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">
+            <i class="fas fa-history"></i>
+          </div>
+          <h3 class="feature-title">Password History</h3>
+          <p class="feature-description">Keep track of previous passwords and restore them when needed.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">
+            <i class="fas fa-bolt"></i>
+          </div>
+          <h3 class="feature-title">Fast Fill</h3>
+          <p class="feature-description">Automatically fill passwords in browsers and applications with one click.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="dashboard-stats">
+      <h2 class="section-title">Trusted by Thousands</h2>
+      <div class="stats-container">
+        <div class="stat-card">
+          <div id="stat-active" class="stat-number" data-value="50000">50K+</div>
+          <div class="stat-label">Active Users</div>
+        </div>
+        <div class="stat-card">
+          <div id="stat-passwords" class="stat-number" data-value="1000000">1M+</div>
+          <div class="stat-label">Passwords Secured</div>
+        </div>
+        <div class="stat-card">
+          <div id="stat-uptime" class="stat-number" data-value="99.90">99.9%</div>
+          <div class="stat-label">Uptime</div>
+        </div>
+        <div class="stat-card">
+          <div id="stat-clients" class="stat-number" data-value="500">500+</div>
+          <div class="stat-label">Enterprise Clients</div>
+        </div>
+      </div>
+
+      <script>
+        (function() {
+          // Helpers
+          function formatCompact(n) {
+            if (n >= 1_000_000) return (n / 1_000_000).toFixed(n % 1_000_000 === 0 ? 0 : 1) + 'M';
+            if (n >= 1_000) return (n / 1_000).toFixed(n % 1_000 === 0 ? 0 : 1) + 'K';
+            return String(n);
+          }
+
+          function animateValue(el, start, end, duration, formatter) {
+            const startTime = performance.now();
+            function step(now) {
+              const t = Math.min(1, (now - startTime) / duration);
+              const value = start + (end - start) * t;
+              el.textContent = formatter ? formatter(value) : Math.round(value);
+              if (t < 1) requestAnimationFrame(step);
+            }
+            requestAnimationFrame(step);
+          }
+
+          // Elements & state
+          const activeEl = document.getElementById('stat-active');
+          const passwordsEl = document.getElementById('stat-passwords');
+          const uptimeEl = document.getElementById('stat-uptime');
+          const clientsEl = document.getElementById('stat-clients');
+
+          // Parse initial numeric values
+          let active = parseInt(activeEl.getAttribute('data-value'), 10) || 50000;
+          let passwords = parseInt(passwordsEl.getAttribute('data-value'), 10) || 1000000;
+          let uptime = parseFloat(uptimeEl.getAttribute('data-value')) || 99.90;
+          let clients = parseInt(clientsEl.getAttribute('data-value'), 10) || 500;
+
+          // Ensure initial formatted display
+          activeEl.textContent = formatCompact(active) + '+';
+          passwordsEl.textContent = formatCompact(passwords) + '+';
+          uptimeEl.textContent = uptime.toFixed(2) + '%';
+          clientsEl.textContent = clients + '+';
+
+          // Update function - random changes every 5s
+          function updateStats() {
+            // Determine new targets
+            const newActive = active + Math.floor(Math.random() * 250) + 10; // +10 .. +259
+            const newPasswords = passwords + (Math.floor(Math.random() * 4500) + 500); // +500 .. +4999
+            // Small uptime jitter, keep between 99.0 and 100.0
+            let newUptime = uptime + (Math.random() * 0.15 - 0.05); // -0.05 .. +0.10
+            newUptime = Math.max(99.0, Math.min(100.0, newUptime));
+            const newClients = clients + Math.floor(Math.random() * 8); // +0 .. +7
+
+            // Animate numbers (duration 1s)
+            animateValue(activeEl, active, newActive, 1000, v => formatCompact(Math.round(v)) + '+');
+            animateValue(passwordsEl, passwords, newPasswords, 1000, v => formatCompact(Math.round(v)) + '+');
+            animateValue(uptimeEl, uptime, newUptime, 1000, v => Number(v).toFixed(2) + '%');
+            animateValue(clientsEl, clients, newClients, 1000, v => Math.round(v) + '+');
+
+            // Commit new values
+            active = newActive;
+            passwords = newPasswords;
+            uptime = newUptime;
+            clients = newClients;
+
+            // Update data attributes so values persist (optional)
+            activeEl.setAttribute('data-value', active);
+            passwordsEl.setAttribute('data-value', passwords);
+            uptimeEl.setAttribute('data-value', uptime.toFixed(2));
+            clientsEl.setAttribute('data-value', clients);
+          }
+
+          // Start updates every 5 seconds
+          const interval = 5000;
+          setInterval(updateStats, interval);
+
+          // Optionally run the first update after a short delay to show motion
+          setTimeout(updateStats, 800);
+        })();
+      </script>
+    </section>
+    <section class="proverb">
+      <div class="proverb-content">
+      <p class="proverb-text">"The only truly secure system is one that is powered off, cast in a block of concrete and sealed in a lead-lined room with armed guards."</p>
+      <p class="proverb-author">- Gene Spafford, Computer Security Expert</p>
+      </div>
+    </section>
+
+    <section class="testimonials" id="testimonials">
+      <h2 class="section-title">What Our Users Say</h2>
+      <div class="testimonial-container">
+      <div class="testimonial active">
+        <p class="testimonial-text">"AWS VaultGuard has transformed how we manage credentials across our organization. The security and ease of use are unmatched. Our IT team has reduced password-related support tickets by 80%."</p>
+        <p class="testimonial-author">Sarah Johnson</p>
+        <p class="testimonial-role">CTO, TechSolutions Inc.</p>
+      </div>
+      <div class="testimonial">
+        <p class="testimonial-text">"Implementation was seamless, and our team adapted quickly. The AWS integration makes it perfect for our cloud infrastructure. We've seen a 40% improvement in security compliance scores."</p>
+        <p class="testimonial-author">Michael Chen</p>
+        <p class="testimonial-role">Security Director, Global Finance Corp</p>
+      </div>
+      <div class="testimonial">
+        <p class="testimonial-text">"The peace of mind knowing our passwords are secured with enterprise-grade AWS services is invaluable. Highly recommended! Our security audit passed with flying colors thanks to VaultGuard."</p>
+        <p class="testimonial-author">Elena Rodriguez</p>
+        <p class="testimonial-role">IT Manager, HealthFirst Systems</p>
+      </div>
+      <div class="testimonial">
+        <p class="testimonial-text">"As a growing startup, security was our top concern. AWS VaultGuard provided enterprise-level security without the enterprise-level complexity. Our investors were impressed with our security posture."</p>
+        <p class="testimonial-author">David Kim</p>
+        <p class="testimonial-role">CEO, NextGen Tech</p>
+      </div>
+      <div class="testimonial">
+        <p class="testimonial-text">"The cross-platform sync feature has been a game-changer for our remote teams. Employees can securely access passwords from any device, anywhere. Productivity has increased significantly."</p>
+        <p class="testimonial-author">Maria Gonzalez</p>
+        <p class="testimonial-role">Operations Director, Global Retail Co.</p>
+      </div>
+
+      <!-- Added 20+ more testimonials for organizations, communities, and groups -->
+      <div class="testimonial">
+        <p class="testimonial-text">"Our municipal IT department relies on VaultGuard to manage credentials across dozens of services. Deployment was quick and the audit trail features are excellent."</p>
+        <p class="testimonial-author">Alex Rivera</p>
+        <p class="testimonial-role">Head of IT, City of Brookfield</p>
+      </div>
+      <div class="testimonial">
+        <p class="testimonial-text">"VaultGuard's zero-knowledge model is perfect for our nonprofit. Donor data remains secure and access controls are easy to manage."</p>
+        <p class="testimonial-author">Priya Patel</p>
+        <p class="testimonial-role">CISO, HealthAid Foundation</p>
+      </div>
+      <div class="testimonial">
+        <p class="testimonial-text">"Our open source community needed a secure way to share service credentials. VaultGuard fit the bill with simple onboarding and strong encryption."</p>
+        <p class="testimonial-author">Liam O'Connor</p>
+        <p class="testimonial-role">Lead, OpenDev Community</p>
+      </div>
+      <div class="testimonial">
+        <p class="testimonial-text">"As an education institution, we must protect student and faculty accounts. VaultGuard gave us MFA, seamless provisioning, and peace of mind."</p>
+        <p class="testimonial-author">Dr. Helen Park</p>
+        <p class="testimonial-role">IT Director, Northlake University</p>
+      </div>
+      <div class="testimonial">
+        <p class="testimonial-text">"Integration with our CI/CD pipelines and AWS tooling was straightforward. VaultGuard improved secrets management across engineering teams."</p>
+        <p class="testimonial-author">Owen Brooks</p>
+        <p class="testimonial-role">DevOps Lead, Streamline Apps</p>
+      </div>
+      <div class="testimonial">
+        <p class="testimonial-text">"Community moderators now securely store admin credentials and rotate keys regularly. VaultGuard's automation saved us hours each month."</p>
+        <p class="testimonial-author">Nina Alvarez</p>
+        <p class="testimonial-role">Community Manager, GamerNet</p>
+      </div>
+      <div class="testimonial">
+        <p class="testimonial-text">"Our research lab uses VaultGuard to secure access to datasets and compute clusters. The audit logs are invaluable for compliance."</p>
+        <p class="testimonial-author">Prof. Martin Kline</p>
+        <p class="testimonial-role">Director, Quantum Research Lab</p>
+      </div>
+      <div class="testimonial">
+        <p class="testimonial-text">"VaultGuard's role-based access control allowed us to segment privileges across departments quickly and safely."</p>
+        <p class="testimonial-author">Yasmin Ahmed</p>
+        <p class="testimonial-role">Security Architect, Atlas Logistics</p>
+      </div>
+      <div class="testimonial">
+        <p class="testimonial-text">"For our worldwide volunteer network, VaultGuard provides centralized credential management without adding friction for volunteers."</p>
+        <p class="testimonial-author">Tom Becker</p>
+        <p class="testimonial-role">Operations Lead, GlobalVolunteer Network</p>
+      </div>
+      <div class="testimonial">
+        <p class="testimonial-text">"We replaced several ad-hoc password sheets with VaultGuard and immediately reduced incident response time for compromised accounts."</p>
+        <p class="testimonial-author">Karen Liu</p>
+        <p class="testimonial-role">Information Security Manager, FinServ Group</p>
+      </div>
+      <div class="testimonial">
+        <p class="testimonial-text">"VaultGuard's cross-platform clients mean our designers and engineers can use the same secure vault on macOS and Windows without issues."</p>
+        <p class="testimonial-author">Ravi Shah</p>
+        <p class="testimonial-role">CTO, PixelForge Studio</p>
+      </div>
+      <div class="testimonial">
+        <p class="testimonial-text">"Our incubator manages credentials for dozens of startups. VaultGuard scaled effortlessly as new teams joined the platform."</p>
+        <p class="testimonial-author">Sofia Mendes</p>
+        <p class="testimonial-role">Program Director, LaunchPad Incubator</p>
+      </div>
+      <div class="testimonial">
+        <p class="testimonial-text">"The KMS-backed encryption and fine-grained IAM integration were deciding factors for our enterprise rollout."</p>
+        <p class="testimonial-author">Gideon Wright</p>
+        <p class="testimonial-role">Security Ops, Meridian Enterprises</p>
+      </div>
+      <div class="testimonial">
+        <p class="testimonial-text">"Our developer community appreciates the CLI integration for automated secret rotation. VaultGuard fits our workflow perfectly."</p>
+        <p class="testimonial-author">Anya Petrova</p>
+        <p class="testimonial-role">Community Lead, DevCollective</p>
+      </div>
+      <div class="testimonial">
+        <p class="testimonial-text">"VaultGuard helped us pass a rigorous third-party security audit; the reviewers were impressed with our secrets hygiene."</p>
+        <p class="testimonial-author">Marcus Green</p>
+        <p class="testimonial-role">Compliance Officer, SecureBank</p>
+      </div>
+      <div class="testimonial">
+        <p class="testimonial-text">"Our healthcare network required strict access controls and logging. VaultGuard delivered without disrupting clinical workflows."</p>
+        <p class="testimonial-author">Dr. Amrita Singh</p>
+        <p class="testimonial-role">CIO, MediCare Alliance</p>
+      </div>
+      <div class="testimonial">
+        <p class="testimonial-text">"We securely share API keys across microservices. The auto-rotate and versioning features are robust and reliable."</p>
+        <p class="testimonial-author">Lucas Meyer</p>
+        <p class="testimonial-role">Senior Engineer, CloudScale</p>
+      </div>
+      <div class="testimonial">
+        <p class="testimonial-text">"Our remote-first community of contractors needed secure, ephemeral access. VaultGuard made credential lifecycles simple."</p>
+        <p class="testimonial-author">Ivy Thompson</p>
+        <p class="testimonial-role">Head of Operations, RemoteWorks Collective</p>
+      </div>
+      <div class="testimonial">
+        <p class="testimonial-text">"VaultGuard reduced the risk of leaked credentials in our education platform and simplified onboarding for new faculty."</p>
+        <p class="testimonial-author">Jonas Eriksen</p>
+        <p class="testimonial-role">IT Lead, Summit High School District</p>
+      </div>
+      <div class="testimonial">
+        <p class="testimonial-text">"We run multiple community projects and needed a secure, auditable vault. VaultGuard met every need and the support team was excellent."</p>
+        <p class="testimonial-author">Beatrice Ford</p>
+        <p class="testimonial-role">Coordinator, CivicTech Hub</p>
+      </div>
+      <div class="testimonial">
+        <p class="testimonial-text">"Our gaming studio uses VaultGuard for build pipeline secrets and platform keys. Performance is great and setup was painless."</p>
+        <p class="testimonial-author">Ethan Park</p>
+        <p class="testimonial-role">Lead Engineer, NovaGames</p>
+      </div>
+      <div class="testimonial">
+        <p class="testimonial-text">"For our franchise network, consistent credential policies were a nightmare. VaultGuard centralized controls and saved us months of manual work."</p>
+        <p class="testimonial-author">Sandra Ruiz</p>
+        <p class="testimonial-role">IT Director, FreshBite Franchising</p>
+      </div>
+      <div class="testimonial">
+        <p class="testimonial-text">"VaultGuard's reporting and exportable audit logs are invaluable for our board-level security reviews."</p>
+        <p class="testimonial-author">Peter Novak</p>
+        <p class="testimonial-role">CISO, Horizon Media Group</p>
+      </div>
+      </div>
+    </section>
+
+    <section class="cta" id="cta">
+      <div class="cta-content">
+        <h2>Ready to Secure Your Organization?</h2>
+        <p>Join thousands of enterprises that trust AWS VaultGuard with their sensitive credentials. Deploy in your AWS environment in minutes.</p>
+        <button class="btn" onclick="redirectToApp()">
+          <i class="fas fa-lock"></i> Deploy Now
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    <div class="container">
+      <div class="footer-content">
+        <div class="footer-column">
+          <h3>AWS VaultGuard</h3>
+          <p>The most secure password management solution built on AWS infrastructure for enterprise organizations.</p>
+          <div class="social-links">
+            <a href="#"><i class="fab fa-twitter"></i></a>
+            <a href="#"><i class="fab fa-linkedin"></i></a>
+            <a href="#"><i class="fab fa-github"></i></a>
+          </div>
+        </div>
+        <div class="footer-column">
+          <h3>Product</h3>
+          <ul class="footer-links">
+            <li><a href="#features">Features</a></li>
+            <li><a href="#services">AWS Services</a></li>
+            <li><a href="#testimonials">Testimonials</a></li>
+            <li><a href="#cta">Get Started</a></li>
+          </ul>
+        </div>
+        <div class="footer-column">
+          <h3>Resources</h3>
+          <ul class="footer-links">
+            <li><a href="#">Documentation</a></li>
+            <li><a href="#">API Reference</a></li>
+            <li><a href="#">Support</a></li>
+            <li><a href="#">Blog</a></li>
+          </ul>
+        </div>
+        <div class="footer-column">
+          <h3>Company</h3>
+          <ul class="footer-links">
+            <li><a href="#">About Us</a></li>
+            <li><a href="#">Careers</a></li>
+            <li><a href="#">Contact</a></li>
+            <li><a href="#">Privacy Policy</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2025 AWS VaultGuard | Built with AWS Services | Enterprise Password Management Solution</p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Simulate loading
+    window.addEventListener('load', function() {
+      setTimeout(function() {
+        document.getElementById('loader').style.opacity = '0';
+        setTimeout(function() {
+          document.getElementById('loader').classList.add('hidden');
+        }, 500);
+      }, 1500);
+    });
+
+    // Redirect function
+    function redirectToApp() {
+      // Show loading animation
+      document.getElementById('loader').classList.remove('hidden');
+      document.getElementById('loader').style.opacity = '1';
+      
+      // Simulate redirect delay
+      setTimeout(function() {
+        window.location.href = 'index.html';
+      }, 1000);
+    }
+
+    // Testimonial rotation
+    document.addEventListener('DOMContentLoaded', function() {
+      const testimonials = document.querySelectorAll('.testimonial');
+      let currentIndex = 0;
+      
+      function rotateTestimonials() {
+        testimonials[currentIndex].classList.remove('active');
+        currentIndex = (currentIndex + 1) % testimonials.length;
+        testimonials[currentIndex].classList.add('active');
+      }
+      
+      // Rotate testimonials every 5 seconds
+      setInterval(rotateTestimonials, 5000);
+      
+      // Add scroll animations
+      const observerOptions = {
+        threshold: 0.1,
+        rootMargin: '0px 0px -50px 0px'
+      };
+
+      const observer = new IntersectionObserver(function(entries) {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.style.opacity = '1';
+            entry.target.style.transform = 'translateY(0)';
+          }
+        });
+      }, observerOptions);
+
+      // Observe service cards
+      const serviceCards = document.querySelectorAll('.service-card');
+      serviceCards.forEach(card => {
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(20px)';
+        card.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+        observer.observe(card);
+      });
+
+      // Observe feature cards
+      const featureCards = document.querySelectorAll('.feature-card');
+      featureCards.forEach(card => {
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(20px)';
+        card.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+        observer.observe(card);
+      });
+      
+      // Observe stat cards
+      const statCards = document.querySelectorAll('.stat-card');
+      statCards.forEach(card => {
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(20px)';
+        card.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+        observer.observe(card);
+      });
+    });
+  </script>
+</body>
+</html>
